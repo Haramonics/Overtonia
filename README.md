@@ -42,24 +42,61 @@ The plugin exposes these controls through `AudioProcessorValueTreeState`:
 | Out Gain | Level after the depth mix |
 | Low / Mid / High | Per-band level, added to the makeup gain |
 
-## Build
+## Setup & Build
 
-C++20, [JUCE](https://github.com/juce-framework/JUCE), CMake 3.22 or newer. JUCE is expected at `libs/JUCE`. The target builds VST3, AU, and Standalone under the product name **We Have OTT At Home** (Haramonics).
+### Prerequisites
 
+- **Git**
+- **CMake** 3.22 or newer
+- **C++20 compiler toolchain**:
+  - **Windows**: Visual Studio 2022 or newer (Desktop development with C++ workload)
+  - **macOS**: Xcode Command Line Tools / Clang (required for AU builds)
+  - **Linux**: GCC or Clang, plus [JUCE's Linux system dependencies](https://github.com/juce-framework/JUCE/blob/master/docs/Linux%20Dependencies.md)
+- **[JUCE](https://github.com/juce-framework/JUCE)** 8 (tested with `8.0.4`), expected at `libs/JUCE`
+
+### 1. Clone the repository and JUCE
+
+`libs/JUCE` is referenced as a local dependency without a `.gitmodules` file, so clone JUCE directly into `libs/JUCE` after cloning this repository:
+
+```bash
+git clone https://github.com/mohamed-bdira/we-have-ott-at-home.git
+cd we-have-ott-at-home
+git clone --branch 8.0.4 --depth 1 https://github.com/juce-framework/JUCE.git libs/JUCE
 ```
+
+### 2. Configure and build
+
+**Windows / macOS (multi-config generators such as Visual Studio or Xcode):**
+
+```bash
 cmake -B build -S .
 cmake --build build --config Release
 ```
+
+**Linux / Ninja / Make (single-config generators):**
+
+```bash
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+```
+
+### Build outputs & installation
+
+The target builds **VST3**, **AU** (macOS), and **Standalone** under the product name **We Have OTT At Home** (`Haramonics`).
+
+- Build artefacts are written under `build/WeHaveOTTAtHome_artefacts/Release/` (including `Standalone/` and `VST3/`).
+- `COPY_PLUGIN_AFTER_BUILD` is enabled in `CMakeLists.txt`, so built plugin bundles are copied to your system plugin folder automatically after a successful build (adjust `COPY_PLUGIN_AFTER_BUILD` in `CMakeLists.txt` if you prefer manual installation).
 
 ## Layout
 
 ```
 src/OTTProcessor.h / .cpp      crossover, envelopes, compression
-src/PluginProcessor.h / .cpp   JUCE wrapper and parameters
+src/PluginProcessor.h / .cpp   JUCE wrapper, APVTS parameters, audio/state wiring
 src/PluginEditor.h / .cpp      user interface
+libs/JUCE                      JUCE framework (cloned manually, see Setup)
 CMakeLists.txt                 VST3, AU, and Standalone target
 ```
 
 ## Status
 
-The multiband compressor is implemented in `OTTProcessor`. The plugin wrapper declares the parameter layout and the engine; `processBlock`, state save/load, and the editor are still empty, so the plugin does not process audio end to end yet.
+The multiband compressor (`OTTProcessor`) and the JUCE processor wrapper (`PluginProcessor`, including APVTS parameters, `processBlock`, and state save/load) are implemented. The plugin editor (`PluginEditor`) is still empty.
