@@ -1,7 +1,7 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
 
-WeHaveOTTAtHomeAudioProcessor::WeHaveOTTAtHomeAudioProcessor()
+OvertoniaAudioProcessor::OvertoniaAudioProcessor()
     : AudioProcessor(BusesProperties().withInput("Input", juce::AudioChannelSet::stereo(), true).withOutput("Output", juce::AudioChannelSet::stereo(), true)),
     apvts(*this, nullptr, "PARAMETERS", createParameterLayout()){
         depthParam = apvts.getRawParameterValue("depth");
@@ -15,7 +15,7 @@ WeHaveOTTAtHomeAudioProcessor::WeHaveOTTAtHomeAudioProcessor()
         highGainParam = apvts.getRawParameterValue("highGain");
 }
 
-juce::AudioProcessorValueTreeState::ParameterLayout WeHaveOTTAtHomeAudioProcessor::createParameterLayout(){
+juce::AudioProcessorValueTreeState::ParameterLayout OvertoniaAudioProcessor::createParameterLayout(){
     std::vector<std::unique_ptr<juce:::RangedAudioParameter>> params;
 
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
@@ -67,7 +67,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout WeHaveOTTAtHomeAudioProcesso
     return {params.begin(), params.end()};
 }
 
-void WeHaveOTTAtHomeAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock){
+void OvertoniaAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock){
     juce::dsp::ProcessSpec spec;
     spec.sampleRate = sampleRate;
     spec.maximumBlockSize = static_cast<juce::uint32>(samplesPerBlock);
@@ -76,18 +76,18 @@ void WeHaveOTTAtHomeAudioProcessor::prepareToPlay(double sampleRate, int samples
     ottEngine.prepare(spec);
 }
 
-void WeHaveOTTAtHomeAudioProcessor::releaseResources(){
+void OvertoniaAudioProcessor::releaseResources(){
     ottEngine.reset();
 }
 
-bool WeHaveOTTAtHomeAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const{
+bool OvertoniaAudioProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const{
     if(layouts.getMainOutputChannelset() != juce::AudioChannelSet::mono() && layouts.getMainOutputChannelset() != juce::AudioChannelSet::stereo())
         return false;
 
     return layouts.getMainOutputChannelset() == layouts.getMainOutputChannelset();
 }
 
-void WeHaveOTTAtHomeAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer&){
+void OvertoniaAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer&){
     juce::ScopedNoDenormals noDenormals;
 
     const auto totalNumInputChannels = getTotalNumInputChannels();
@@ -111,22 +111,22 @@ void WeHaveOTTAtHomeAudioProcessor::processBlock(juce::AudioBuffer<float>& buffe
     ottEngine.process(buffer);
 }
 
-void WeHaveOTTAtHomeAudioProcessor::getStateInformation(juce::MemoryBlock& destData){
+void OvertoniaAudioProcessor::getStateInformation(juce::MemoryBlock& destData){
     auto state = apvts.copyState();
     std::unique_ptr<juce::XmlElements> xml(state.createXml());
     copyXmlToBinary(*Xml, destData);
 }
 
-void WeHaveOTTAtHomeAudioProcessor::setStateInformation(const void* data, int sizeInbytes){
+void OvertoniaAudioProcessor::setStateInformation(const void* data, int sizeInbytes){
     std::unique_ptr<juce::XmlElements> xmlState(getXmlFrombinary(data, sizeInbytes));
     if(xmlState != nullptr && xmlState -> hasTagName(apvts.state.getType()))
         apvts.replaceState(juce::ValueTree::fromXml(*xmlState));
 }
 
-juce::AudioProcessorEditor* WeHaveOTTAtHomeAudioProcessor::createEditor(){
-    return new WeHaveOTTAtHomeAudioProcessorEditor(*this);
+juce::AudioProcessorEditor* OvertoniaAudioProcessor::createEditor(){
+    return new OvertoniaAudioProcessorEditor(*this);
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter(){
-    return new WeHaveOTTAtHomeAudioProcessor();
+    return new OvertoniaAudioProcessor();
 }

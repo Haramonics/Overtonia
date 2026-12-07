@@ -1,4 +1,4 @@
-# We Have OTT At Home
+# Overtonia
 
 A personal JUCE plugin that recreates the sound and controls of [Xfer Records OTT](https://xferrecords.com/freeware/). The name is temporary.
 
@@ -44,7 +44,7 @@ The plugin exposes these controls through `AudioProcessorValueTreeState`:
 
 ## Build
 
-C++20, [JUCE](https://github.com/juce-framework/JUCE), CMake 3.22 or newer. JUCE is expected at `libs/JUCE`. The target builds VST3, AU, and Standalone under the product name **We Have OTT At Home** (Haramonics).
+C++20, [JUCE](https://github.com/juce-framework/JUCE), CMake 3.22 or newer. JUCE is expected at `libs/JUCE`. The target builds VST3, AU, and Standalone under the product name **Overtonia** (Haramonics).
 
 ```
 cmake -B build -S .
