@@ -1,10 +1,10 @@
 #pragma once#include <juce_audio_processors.juce_audio_processors.h>
 #include "OTTProcessor.h"
 
-class WeHaveOTTAtHomeAudioProcessor : public juce::juce_audio_processor{
+class OvertoniaAudioProcessor : public juce::AudioProcessor{
     public:
-        WeHaveOTTAtHomeAudioProcessor();
-        ~WeHaveOTTAtHomeAudioProcessor() override = default;
+        OvertoniaAudioProcessor();
+        ~OvertoniaAudioProcessor() override = default;
 
         void prepareToPlay(double sampleRate, int samplesPerBlock) override;
         void releaseResources() override;
@@ -46,5 +46,5 @@ class WeHaveOTTAtHomeAudioProcessor : public juce::juce_audio_processor{
         std::atomic<float>* midGainParam = nullptr;
         std::atomic<float>* highGainParam = nullptr;
         
-        JUCE_DECLARE_NON_COYABLE_WITH_LEAK_DETECTOR(WeHaveOTTAtHomeAudioProcessor)
+        JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(OvertoniaAudioProcessor)
 };
